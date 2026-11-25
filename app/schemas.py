@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 
 class CategoryCreate(BaseModel):
     name: str
@@ -43,3 +43,41 @@ class InventoryResponse(BaseModel):
 
     class Config:  
         from_attributes = True
+
+class UserCreate(BaseModel):
+    first_name: str
+    last_name: str
+    email: EmailStr
+    phone: str
+    password: str
+
+class ClientCreate(UserCreate):
+    shipping_address: str
+
+class ClientRespond(BaseModel):
+    id : int
+    first_name: str
+    last_name: str
+    email: EmailStr
+    phone: str
+    shipping_address : str | None = None
+
+    class config:
+        from_attributes = True
+
+class SellerCreate( UserCreate ):
+    store_name: str
+    store_logo: str | None = None
+
+class SellerRespond (UserCreate):
+    id: int
+    first_name: str
+    last_name: str
+    email: EmailStr
+    phone: str
+    store_name: str
+    store_logo: str | None = None
+
+    class config:
+        from_attributes = True
+
