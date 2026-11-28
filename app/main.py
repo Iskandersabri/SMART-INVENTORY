@@ -14,6 +14,8 @@ from app.schemas import (
     ClientCreate,
     SellerCreate,
     LoginRequest,
+    ClientRespond,
+    SellerRespond,
 )
 from app.services import addProductServ, addCategoryServ, addInventoryServ
 from app.services import deleteProductServ, deleteCategoryServ, deleteInventoryServ
@@ -64,15 +66,19 @@ def deleteInventoryRoot(inventory: int, database: Session = Depends(get_db)):
     return deleteInventoryServ(idIn= inventory, databaseIn=database)
 
 @app.put('/Product/{productId}')
-def updateProductRoot(productId: int, product = ProductCreate,database : Session = Depends(get_db)):
+def updateProductRoot(
+    productId: int,
+    product: ProductCreate,
+    database: Session = Depends(get_db),
+):
     product.id = productId
     return updateProductServ(new= product, databaseIn= database)
 
-@app.post('/auth/client/register')
+@app.post('/auth/client/register', response_model=ClientRespond)
 def registerClient(client: ClientCreate, database: Session = Depends(get_db)):
     return ClientRegister(client=client, databaseIn=database)
 
-@app.post('/auth/seller/register')
+@app.post('/auth/seller/register', response_model=SellerRespond)
 def registerSeller(seller: SellerCreate, database: Session = Depends(get_db)):
     return SellerRegister(seller=seller, databaseIn=database)
 
