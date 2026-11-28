@@ -7,10 +7,20 @@ from sqlalchemy.orm import Session
 from app import models  # noqa: F401
 from app.database import Base, engine, get_db
 
-from app.schemas import ProductCreate, CategoryCreate, InventoryCreate
+from app.schemas import (
+    ProductCreate,
+    CategoryCreate,
+    InventoryCreate,
+    ClientCreate,
+    SellerCreate,
+    LoginRequest,
+)
 from app.services import addProductServ, addCategoryServ, addInventoryServ
 from app.services import deleteProductServ, deleteCategoryServ, deleteInventoryServ
 from app.services import updateProductServ
+from app.services import ClientRegister, SellerRegister, login, getCurrentUser
+from fastapi.security import OAuth2PasswordRequestForm
+from typing import Annotated
 
 
 @asynccontextmanager
@@ -57,5 +67,35 @@ def deleteInventoryRoot(inventory: int, database: Session = Depends(get_db)):
 def updateProductRoot(productId: int, product = ProductCreate,database : Session = Depends(get_db)):
     product.id = productId
     return updateProductServ(new= product, databaseIn= database)
+
+@app.post('/auth/client/register')
+def registerClient(client: ClientCreate, database: Session = Depends(get_db)):
+    return ClientRegister(client=client, databaseIn=database)
+
+@app.post('/auth/seller/register')
+def registerSeller(seller: SellerCreate, database: Session = Depends(get_db)):
+    return SellerRegister(seller=seller, databaseIn=database)
+
+@app.post('/auth/login')
+def loginUser(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    database: Session = Depends(get_db),
+):
+    if '@' in form.username:
+        request = LoginRequest(email=form.username, password=form.password)
+    else:
+        request = LoginRequest(phone=form.username, password=form.password)
+    return login(request=request, databaseIn=database)
+
+@app.get('/auth/me')
+def currentUser(current_user=Depends(getCurrentUser)):
+    return {
+        'id': current_user.id,
+        'first_name': current_user.first_name,
+        'last_name': current_user.last_name,
+        'email': current_user.email,
+        'phone': current_user.phone,
+        'role': current_user.type,
+    }
 
 

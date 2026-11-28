@@ -1,4 +1,6 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, model_validator, AwareDatetime, Field
+from typing import Self
+from datetime import datetime, timezone
 
 class CategoryCreate(BaseModel):
     name: str
@@ -49,7 +51,7 @@ class UserCreate(BaseModel):
     last_name: str
     email: EmailStr
     phone: str
-    password: str
+    password: str = Field(..., min_length=8)
 
 class ClientCreate(UserCreate):
     shipping_address: str
@@ -80,4 +82,20 @@ class SellerRespond (UserCreate):
 
     class config:
         from_attributes = True
+
+class LoginRequest(BaseModel):
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, min_length=7, max_length=20)
+    password: str = Field(..., min_length=8)
+
+    @model_validator(mode="after")
+    def require_email_or_phone(self) -> Self:
+        if not self.email and not self.phone:
+            raise ValueError("Either email or phone must be provided.")
+        return self
+
+class Payload( BaseModel):
+    sub: str
+    role: str
+    exp: datetime
 

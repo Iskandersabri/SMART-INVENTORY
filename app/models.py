@@ -48,7 +48,7 @@ class User(Base):
 
     type = Column( String(50))
 
-    __maper_args__={'polymorphic_identity':'user',
+    __mapper_args__={'polymorphic_identity':'user',
                     'polymorphic_on': type}
 
 class Client(User):
@@ -57,7 +57,7 @@ class Client(User):
     id = Column(Integer, ForeignKey('users.id'), primary_key=True)
     shipping_address= Column(String, nullable  = True)
 
-    __maper_args__ = {'polymorphic_identity': 'client'}
+    __mapper_args__ = {'polymorphic_identity': 'client'}
 
 class Seller(User):
     __tablename__= 'sellers'
@@ -66,7 +66,7 @@ class Seller(User):
     store_name = Column(String, nullable = False)
     store_logo = Column(String, nullable = True)
 
-    __maper_args__ = {'polymorphic_identity' : 'seller'}
+    __mapper_args__ = {'polymorphic_identity' : 'seller'}
 
 class Admin(User):
     __tablename__ = "admins"
