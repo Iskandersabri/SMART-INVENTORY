@@ -37,35 +37,35 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Smart Inventory API", lifespan=lifespan)
 
-@app.get("/")
+@app.get("/", dependencies=[Depends(getCurrentUser)])
 def root():
     return {"status": "ok", "message": "HEY AMIGO   "}
 
-@app.post('/Product')
+@app.post('/Product', dependencies=[Depends(getCurrentUser)])
 def addProductRoot(product: ProductCreate, database : Session = Depends(get_db)):
     return addProductServ(productIn= product, databaseIn= database)
 
-@app.post('/Category')
+@app.post('/Category', dependencies=[Depends(getCurrentUser)])
 def addCategoryRoot(category: CategoryCreate, database : Session = Depends(get_db)):
     return addCategoryServ(categoryIn= category, databaseIn= database)
 
-@app.post('/inventory')
+@app.post('/inventory', dependencies=[Depends(getCurrentUser)])
 def addInventoryRoot(inventory: InventoryCreate, database: Session = Depends(get_db)):
     return addInventoryServ(inventoryIn= inventory, databaseIn= database)
 
-@app.delete('/Product/{product}')
+@app.delete('/Product/{product}', dependencies=[Depends(getCurrentUser)])
 def deleteProductRoot(product: int, database: Session = Depends(get_db)):
     return deleteProductServ(idIn= product, databaseIn=database)
 
-@app.delete('/Category/{category}')
+@app.delete('/Category/{category}', dependencies=[Depends(getCurrentUser)])
 def deleteCategoryRoot(category: int, database: Session = Depends(get_db)):
     return deleteCategoryServ(idIn= category, databaseIn=database)
 
-@app.delete('/Inventory/{inventory}')
+@app.delete('/Inventory/{inventory}', dependencies=[Depends(getCurrentUser)])
 def deleteInventoryRoot(inventory: int, database: Session = Depends(get_db)):
     return deleteInventoryServ(idIn= inventory, databaseIn=database)
 
-@app.put('/Product/{productId}')
+@app.put('/Product/{productId}', dependencies=[Depends(getCurrentUser)])
 def updateProductRoot(
     productId: int,
     product: ProductCreate,
