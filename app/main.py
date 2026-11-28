@@ -16,11 +16,21 @@ from app.schemas import (
     LoginRequest,
     ClientRespond,
     SellerRespond,
+    RefreshRequest,
+    TokenResponse,
 )
 from app.services import addProductServ, addCategoryServ, addInventoryServ
 from app.services import deleteProductServ, deleteCategoryServ, deleteInventoryServ
 from app.services import updateProductServ
-from app.services import ClientRegister, SellerRegister, login, getCurrentUser
+from app.services import (
+    ClientRegister,
+    SellerRegister,
+    login,
+    getCurrentUser,
+    requireInventoryManager,
+    refreshToken,
+    logout,
+)
 from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
 
@@ -41,31 +51,31 @@ app = FastAPI(title="Smart Inventory API", lifespan=lifespan)
 def root():
     return {"status": "ok", "message": "HEY AMIGO   "}
 
-@app.post('/Product', dependencies=[Depends(getCurrentUser)])
+@app.post('/Product', dependencies=[Depends(requireInventoryManager)])
 def addProductRoot(product: ProductCreate, database : Session = Depends(get_db)):
     return addProductServ(productIn= product, databaseIn= database)
 
-@app.post('/Category', dependencies=[Depends(getCurrentUser)])
+@app.post('/Category', dependencies=[Depends(requireInventoryManager)])
 def addCategoryRoot(category: CategoryCreate, database : Session = Depends(get_db)):
     return addCategoryServ(categoryIn= category, databaseIn= database)
 
-@app.post('/inventory', dependencies=[Depends(getCurrentUser)])
+@app.post('/inventory', dependencies=[Depends(requireInventoryManager)])
 def addInventoryRoot(inventory: InventoryCreate, database: Session = Depends(get_db)):
     return addInventoryServ(inventoryIn= inventory, databaseIn= database)
 
-@app.delete('/Product/{product}', dependencies=[Depends(getCurrentUser)])
+@app.delete('/Product/{product}', dependencies=[Depends(requireInventoryManager)])
 def deleteProductRoot(product: int, database: Session = Depends(get_db)):
     return deleteProductServ(idIn= product, databaseIn=database)
 
-@app.delete('/Category/{category}', dependencies=[Depends(getCurrentUser)])
+@app.delete('/Category/{category}', dependencies=[Depends(requireInventoryManager)])
 def deleteCategoryRoot(category: int, database: Session = Depends(get_db)):
     return deleteCategoryServ(idIn= category, databaseIn=database)
 
-@app.delete('/Inventory/{inventory}', dependencies=[Depends(getCurrentUser)])
+@app.delete('/Inventory/{inventory}', dependencies=[Depends(requireInventoryManager)])
 def deleteInventoryRoot(inventory: int, database: Session = Depends(get_db)):
     return deleteInventoryServ(idIn= inventory, databaseIn=database)
 
-@app.put('/Product/{productId}', dependencies=[Depends(getCurrentUser)])
+@app.put('/Product/{productId}', dependencies=[Depends(requireInventoryManager)])
 def updateProductRoot(
     productId: int,
     product: ProductCreate,
@@ -92,6 +102,15 @@ def loginUser(
     else:
         request = LoginRequest(phone=form.username, password=form.password)
     return login(request=request, databaseIn=database)
+
+@app.post('/auth/refresh', response_model=TokenResponse)
+def refreshUserToken(request: RefreshRequest, database: Session = Depends(get_db)):
+    return refreshToken(request=request, database=database)
+
+@app.post('/auth/logout')
+def logoutUser(request: RefreshRequest, database: Session = Depends(get_db)):
+    logout(request=request, database=database)
+    return {'message': 'Logged out'}
 
 @app.get('/auth/me')
 def currentUser(current_user=Depends(getCurrentUser)):

@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator, model_validator
-from typing import Self
+from typing import Literal, Self
 from datetime import datetime
 import re
 import phonenumbers
@@ -237,4 +237,15 @@ class Payload(BaseModel):
     sub: str
     role: str
     exp: datetime
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(min_length=32, max_length=256)
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
 
